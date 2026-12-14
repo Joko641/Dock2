@@ -4,10 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Dock — iOS 27 Glass</title>
+
+    <!-- Balises d'affichage plein écran / application web & écran d'accueil -->
+    <meta name="application-name" content="Dock">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dock">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#e8eef7">
+
+    <!-- Liens d'icônes d'écran d'accueil et manifeste (mis à jour dynamiquement en PNG haute résolution via Canvas) -->
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="favicon-link" rel="icon" type="image/png" sizes="512x512" href="">
+    <link id="pwa-manifest-link" rel="manifest" href="">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
         :root {
             --ios-spring: cubic-bezier(0.22, 1.32, 0.36, 1);
@@ -74,6 +89,7 @@
             justify-content: center;
         }
 
+        /* Adaptation automatique Téléphone, Tablette et PC */
         #main-shell {
             width: calc(100% - 16px);
             height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px);
@@ -141,7 +157,7 @@
             transform: translateY(-2px) scale(1.08);
         }
 
-        /* Morphing 100% rond en continu grâce à clip-path: inset(0 round ...) + border-radius + scale */
+        /* Morphing 100 % rond en continu sans aucun angle carré visible */
         #universal-morph-window {
             position: fixed;
             z-index: 50;
@@ -283,7 +299,7 @@
             </button>
         </header>
 
-        <!-- ZONE CENTRALE ÉPURÉE -->
+        <!-- ZONE CENTRALE ÉPURÉE (aucun texte d'introduction) -->
         <section id="center-stage" class="flex-1 my-2.5 sm:my-4 lg:my-5 rounded-[34px] relative flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden">
         </section>
 
@@ -295,7 +311,7 @@
         </footer>
     </main>
 
-    <!-- FENÊTRE UNIVERSELLE À MORPHING 100% ROND EN CONTINU -->
+    <!-- FENÊTRE UNIVERSELLE À MORPHING 100 % ROND EN CONTINU -->
     <div id="universal-morph-window" class="ios-glass-elevated hidden flex-col">
         <div id="morph-window-content" class="w-full h-full flex flex-col overflow-hidden"></div>
     </div>
@@ -319,7 +335,7 @@
     </div>
 
     <script>
-        // Icône Snapchat fidèle (fantôme blanc centré sur fond jaune)
+        // Icônes vectorielles des réseaux sociaux
         const SNAPCHAT_SVG = `
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="#ffffff">
                 <path d="M12 2.2c-3.3 0-5.4 2.2-5.4 5.3 0 1.1.2 2.1.4 2.8-.3.1-.7.2-1 .2-.5 0-.9-.2-1.2-.4-.2-.1-.5-.2-.7-.2-.5 0-.9.4-.9.9 0 .6.6 1.2 1.6 1.6.4.1.6.3.6.5 0 .4-.8 1.8-2.6 2.6-.5.2-.8.6-.7 1.1.1.4.5.7 1.1.8.8.1 1.5.4 1.9.9.3.4.5.9 1.1 1.1.5.2 1.1.1 1.7-.1.6-.2 1.2-.3 1.7-.1.6.2 1.1.8 1.9.8.8 0 1.3-.6 1.9-.8.5-.2 1.1-.1 1.7.1.6.2 1.2.3 1.7.1.6-.2.8-.7 1.1-1.1.4-.5 1.1-.8 1.9-.9.6-.1 1-.4 1.1-.8.1-.5-.2-.9-.7-1.1-1.8-.8-2.6-2.2-2.6-2.6 0-.2.2-.4.6-.5 1-.4 1.6-1 1.6-1.6 0-.5-.4-.9-.9-.9-.2 0-.5.1-.7.2-.3.2-.7.4-1.2.4-.3 0-.7-.1-1-.2.2-.7.4-1.7.4-2.8 0-3.1-2.1-5.3-5.4-5.3z"/>
@@ -408,6 +424,152 @@
             colorKey: 'blue'
         };
 
+        /**
+         * Dessine le logo 'Dock' haute résolution sur un canvas pour l'écran d'accueil
+         * (iOS Apple Touch Icon 180x180, Android/Bureau 512x512 et Favicon).
+         */
+        function renderDockLogoCanvas(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return '';
+
+            const s = size / 512;
+            ctx.save();
+            ctx.scale(s, s);
+
+            // Fond dégradé iOS 27 Aurore
+            const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+            bgGrad.addColorStop(0, '#0f172a');
+            bgGrad.addColorStop(0.5, '#1e293b');
+            bgGrad.addColorStop(1, '#090d16');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Halos lumineux glassmorphism
+            const haloBlue = ctx.createRadialGradient(130, 120, 10, 130, 120, 260);
+            haloBlue.addColorStop(0, 'rgba(56, 189, 248, 0.75)');
+            haloBlue.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = haloBlue;
+            ctx.fillRect(0, 0, 512, 512);
+
+            const haloPink = ctx.createRadialGradient(395, 150, 10, 395, 150, 250);
+            haloPink.addColorStop(0, 'rgba(244, 114, 182, 0.65)');
+            haloPink.addColorStop(1, 'rgba(244, 114, 182, 0)');
+            ctx.fillStyle = haloPink;
+            ctx.fillRect(0, 0, 512, 512);
+
+            const haloViolet = ctx.createRadialGradient(260, 410, 15, 260, 410, 260);
+            haloViolet.addColorStop(0, 'rgba(167, 139, 250, 0.65)');
+            haloViolet.addColorStop(1, 'rgba(167, 139, 250, 0)');
+            ctx.fillStyle = haloViolet;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Fonction utilitaire pour pilule arrondie
+            function drawPill(x, y, w, h, fillStyle, strokeStyle) {
+                const r = h / 2;
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, r);
+                ctx.fillStyle = fillStyle;
+                ctx.fill();
+                if (strokeStyle) {
+                    ctx.lineWidth = 5;
+                    ctx.strokeStyle = strokeStyle;
+                    ctx.stroke();
+                }
+            }
+
+            // Pilule supérieure translucide
+            drawPill(76, 104, 360, 96, 'rgba(255, 255, 255, 0.22)', 'rgba(255, 255, 255, 0.55)');
+
+            // Points supérieurs (Favori, Corbeille, Plus)
+            ctx.beginPath();
+            ctx.arc(132, 152, 20, 0, Math.PI * 2);
+            ctx.fillStyle = '#fb7185';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(192, 152, 20, 0, Math.PI * 2);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(380, 152, 24, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            // Dock inférieur en verre dépoli
+            drawPill(64, 296, 384, 112, 'rgba(255, 255, 255, 0.28)', 'rgba(255, 255, 255, 0.65)');
+
+            // Trois icônes circulaires dans le dock
+            const dockIcons = [
+                { cx: 136, cy: 352, color: '#facc15' },
+                { cx: 256, cy: 352, color: '#ec4899' },
+                { cx: 376, cy: 352, color: '#38bdf8' }
+            ];
+            dockIcons.forEach(ic => {
+                ctx.beginPath();
+                ctx.arc(ic.cx, ic.cy, 34, 0, Math.PI * 2);
+                ctx.fillStyle = ic.color;
+                ctx.fill();
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+                ctx.stroke();
+            });
+
+            ctx.restore();
+            return canvas.toDataURL('image/png');
+        }
+
+        /**
+         * Configure les icônes d'écran d'accueil (180x180 & 512x512) et le manifeste PWA.
+         */
+        function setupHomeScreenIcons() {
+            try {
+                const icon180 = renderDockLogoCanvas(180);
+                const icon512 = renderDockLogoCanvas(512);
+
+                const appleLink = document.getElementById('apple-touch-icon-link');
+                const favLink = document.getElementById('favicon-link');
+                const manifestLink = document.getElementById('pwa-manifest-link');
+
+                if (appleLink && icon180) {
+                    appleLink.href = icon180;
+                }
+                if (favLink && icon512) {
+                    favLink.href = icon512;
+                }
+                if (manifestLink && icon180 && icon512) {
+                    const manifestObj = {
+                        name: 'Dock — iOS 27 Glass',
+                        short_name: 'Dock',
+                        start_url: './',
+                        scope: './',
+                        display: 'standalone',
+                        background_color: '#e8eef7',
+                        theme_color: '#e8eef7',
+                        icons: [
+                            {
+                                src: icon180,
+                                sizes: '180x180',
+                                type: 'image/png',
+                                purpose: 'any'
+                            },
+                            {
+                                src: icon512,
+                                sizes: '512x512',
+                                type: 'image/png',
+                                purpose: 'any maskable'
+                            }
+                        ]
+                    };
+                    const jsonStr = JSON.stringify(manifestObj);
+                    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(jsonStr);
+                }
+            } catch (e) {}
+        }
+
         function loadState() {
             try {
                 const raw = localStorage.getItem('dock_ios27_state_v1');
@@ -452,8 +614,7 @@
                     order: a.order,
                     bgClass: a.bgClass,
                     colorKey: a.colorKey,
-                    desc: a.desc,
-                    customLetter: a.customLetter || null
+                    desc: a.desc
                 }));
                 localStorage.setItem('dock_ios27_state_v1', JSON.stringify({
                     apps: serializableApps,
@@ -467,16 +628,20 @@
         function applySettings() {
             const root = document.documentElement;
             const { theme, blur, speed } = state.settings;
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
 
             if (theme === 'dark') {
                 root.setAttribute('data-theme', 'dark');
                 root.classList.add('dark');
+                if (themeMeta) themeMeta.setAttribute('content', '#070b14');
             } else if (theme === 'light-pure') {
                 root.setAttribute('data-theme', 'light-pure');
                 root.classList.remove('dark');
+                if (themeMeta) themeMeta.setAttribute('content', '#f8fafc');
             } else {
                 root.setAttribute('data-theme', 'aurora');
                 root.classList.remove('dark');
+                if (themeMeta) themeMeta.setAttribute('content', '#e8eef7');
             }
 
             root.style.setProperty('--glass-blur', `${blur}px`);
@@ -1224,6 +1389,7 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            setupHomeScreenIcons();
             loadState();
             renderDocks();
         });
